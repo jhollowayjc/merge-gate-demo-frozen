@@ -1,0 +1,29 @@
+name: 'Merge Gate'
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+
+  check_if_merging_is_allowed:
+    runs-on: ubuntu-latest
+  
+    name: 'Merge Gate Check'
+    steps: 
+      - name: Check for merge freeze
+        id: merge_gate_check
+        uses: jhollowayjc/merge-gate@main
+        with:
+          repository_name: ${{ github.repository }}
+
+      # This step is optional. It just prints the result.
+      # The job will have already failed in the previous step if a freeze is active,
+      # so this step will only run on success.
+      - name: Report Status
+        run: |
+          echo "The check has passed."
+          echo "The 'is_blocked' output from the check was: ${{ steps.merge_gate_check.outputs.is_blocked }}"
+
